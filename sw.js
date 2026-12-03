@@ -1,6 +1,6 @@
 // Service worker: maakt de app installeerbaar en laat ze ook zonder internet werken.
 // Verhoog VERSION na elke wijziging aan de bestanden, zodat toestellen de nieuwe versie ophalen.
-const VERSION = "budgetbeheer-v4";
+const VERSION = "budgetbeheer-v5";
 const CORE = [
   "./",
   "./index.html",
@@ -10,6 +10,9 @@ const CORE = [
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./icon-180.png",
+  "./sync-adres.js",
+  "./vendor/qrcode.js",
+  "./vendor/jsQR.js",
   "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"
 ];
 
@@ -39,6 +42,16 @@ self.addEventListener("fetch", event => {
       fetch(req)
         .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return res; })
         .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  // Adres van de synchronisatieserver: eerst netwerk, zodat een gewijzigd adres meteen doorkomt.
+  if (new URL(req.url).pathname.endsWith("/sync-adres.js")) {
+    event.respondWith(
+      fetch(req)
+        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
+        .catch(() => caches.match(req))
     );
     return;
   }
