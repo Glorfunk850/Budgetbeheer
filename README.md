@@ -7,13 +7,31 @@ Een eenvoudige webapp voor persoonlijk budgetbeheer, volledig in het Nederlands 
 - Week-, maand- en jaaroverzicht met grafieken
 - Maandbudget per categorie met voortgangsbalk
 - CSV-export en -import, en een JSON-back-up
+- Synchroniseren tussen toestellen met een geheime code of QR-code (versleuteld)
 - Installeerbaar als app en werkt ook zonder internet
 
 ## Gegevens
 
-Alles wordt bewaard in de browser van het toestel (`localStorage`). Er gaat niets naar een server.
-Gegevens worden dus **niet** gedeeld tussen toestellen of browsers. Gebruik de back-up- of
-CSV-knop om gegevens over te zetten, en maak regelmatig een back-up.
+Alles wordt bewaard in de browser van het toestel (`localStorage`). Zonder synchroniseren gaat er niets
+naar een server en worden gegevens **niet** gedeeld tussen toestellen. Maak regelmatig een back-up.
+
+## Synchroniseren tussen toestellen
+
+Werkt zoals in Voorraadbeheer:
+
+1. Op je eerste toestel: **Instellingen → Synchroniseren → Nieuwe code maken**. Met **Code tonen** zie je de code en de QR-code.
+2. Op het andere toestel: **Instellingen → Synchroniseren → Code invoeren**. Typ de code, of tik op
+   **QR-code scannen** en richt de camera op de QR-code. Je kunt de QR-code ook met de gewone camera van
+   je gsm scannen: dan opent de app met de code al ingevuld.
+3. Kies of je de gegevens op dat toestel wilt **vervangen** of **samenvoegen**.
+
+Daarna gaan wijzigingen vanzelf over (bij elke wijziging, en elke 45 seconden zolang de app open is).
+Het groene bolletje bij *Instellingen* betekent dat synchroniseren aan staat; oranje betekent dat er iets misliep.
+
+Alles wordt op het toestel versleuteld (AES-256) met een sleutel die van de code is afgeleid; de server
+bewaart alleen onleesbare bytes. Budgetbeheer gebruikt dezelfde synchronisatieserver (Cloudflare Worker)
+als Voorraadbeheer, maar in eigen, gescheiden ruimtes. Het adres staat in `sync-adres.js`; laat je het leeg,
+dan kun je het in de app zelf invullen.
 
 ## Online zetten met GitHub Pages
 
@@ -32,7 +50,7 @@ Open de link en kies:
 
 ## Bijwerken
 
-Pas je bestanden aan, verhoog dan `VERSION` in `sw.js` (bv. `budgetbeheer-v2`), zodat
+Pas je bestanden aan, verhoog dan `VERSION` in `sw.js` (bv. `budgetbeheer-v6`), zodat
 geïnstalleerde apps de nieuwe versie ophalen.
 
 ## Bestanden
@@ -42,5 +60,7 @@ geïnstalleerde apps de nieuwe versie ophalen.
 | `index.html` | De volledige app (HTML, CSS en JavaScript) |
 | `manifest.webmanifest` | Naam, kleuren en iconen voor installatie als app |
 | `sw.js` | Service worker voor offline gebruik |
+| `sync-adres.js` | Adres van de synchronisatieserver |
+| `vendor/qrcode.js`, `vendor/jsQR.js` | QR-codes maken en scannen |
 | `icon-*.png`, `icon.svg` | App-iconen |
 | `.nojekyll` | Zorgt dat GitHub Pages de bestanden ongewijzigd serveert |

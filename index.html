@@ -190,6 +190,12 @@ textarea { width: 100%; min-height: 180px; border: 1px solid var(--line); border
 @media (max-width: 420px) {
   .two { grid-template-columns: 1fr; }
 }
+.sync-stip { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--pos); margin-left: 4px; vertical-align: 2px; }
+.sync-stip.fout { background: #d9822b; }
+.sync-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 17px; font-weight: 700; text-align: center; padding: 10px; background: var(--accent-soft); border-radius: 8px; word-spacing: 2px; }
+.sync-qr { width: min(240px, 70vw); height: auto; image-rendering: pixelated; background: #fff; border-radius: 10px; padding: 6px; display: block; margin: 0 auto; }
+.sync-veld { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; }
+.sync-veld.url { text-transform: none; font-family: inherit; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -204,7 +210,7 @@ textarea { width: 100%; min-height: 180px; border: 1px solid var(--line); border
     <a href="#maand"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01"/></svg><span>Maand</span></a>
     <a href="#jaar"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Jaar</span></a>
     <a href="#transacties"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Transacties</span></a>
-    <a href="#instellingen"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Instellingen</span></a>
+    <a href="#instellingen"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Instellingen<i class="sync-stip" id="syncStip" hidden></i></span></a>
   </nav>
   <div id="bannerSlot"></div>
   <main id="main"><div class="loading">Gegevens laden…</div></main>
@@ -212,6 +218,8 @@ textarea { width: 100%; min-height: 180px; border: 1px solid var(--line); border
 <button class="fab" id="fab" aria-label="Transactie toevoegen" title="Transactie toevoegen">+</button>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
 <input type="file" id="fileIn" accept=".csv,.txt,.json,text/csv,application/json" hidden>
+<input type="file" id="fotoIn" accept="image/*" hidden>
+<script src="sync-adres.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>
@@ -370,6 +378,7 @@ function persist() {
   }
   if (storeMode === "local") {
     try { localStorage.setItem(LS_KEY, JSON.stringify(R)); } catch (e) { /* niet beschikbaar */ }
+    syncLater();
   }
 }
 async function runWrite(id) {
@@ -451,6 +460,7 @@ async function initStore() {
     loaded = true;
     if (!raw) startDemo();
     render();
+    syncOpstarten();
   }
 }
 
@@ -509,6 +519,12 @@ const TABS = ["week", "maand", "jaar", "transacties", "instellingen"];
 let tab = "maand";
 let anchor = new Date();
 function readHash() {
+  const k = location.hash.match(/^#koppelen=([A-Za-z0-9 %]+)$/);
+  if (k) { // QR-code gescand met de gewone camera: de code klaarzetten op het tabblad Instellingen
+    history.replaceState(null, "", location.pathname + location.search + "#instellingen");
+    if (T.sync) toast("Dit toestel synchroniseert al");
+    else { syncUI.invoeren = true; syncUI.codeInvoer = codeOpschonen(decodeURIComponent(k[1])); }
+  }
   const h = location.hash.replace("#", "");
   tab = TABS.includes(h) ? h : "maand";
 }
@@ -709,6 +725,7 @@ function viewSettings() {
     </div>`;
   const rec = S.settings.recurring.slice().sort((a, b) => (a.type === b.type ? b.amount - a.amount : a.type === "in" ? -1 : 1));
   return `<div class="period"><div class="label">Instellingen</div></div>
+    ${syncKaart()}
     <div class="grid2">
       <div class="card"><h2>Maandbudgetten</h2><p class="hint">Laat leeg voor geen budget.</p>
         ${S.settings.cats.out.map((c, i) => `<div class="budget-item"><label for="b-${i}">${esc(c)}</label><input id="b-${i}" inputmode="decimal" data-budget="${esc(c)}" value="${S.settings.budgets[c] ? NUM.format(S.settings.budgets[c]) : ""}" placeholder="—"></div>`).join("")}
@@ -1080,6 +1097,362 @@ document.addEventListener("change", e => {
 const darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
 if (darkMQ.addEventListener) darkMQ.addEventListener("change", () => render());
 new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+/* ---------- Synchroniseren tussen toestellen ---------- */
+// Werkt zoals in Voorraadbeheer: een geheime code van 32 tekens (ook als QR-code). Alles wordt op het toestel
+// versleuteld (AES-256); de server bewaart per "ruimte" alleen één versleuteld pakket met een versienummer.
+// Ruimte en schrijfsleutel zijn afgeleid van de code; de code zelf en de inhoud komen nooit op de server.
+const TOESTEL_KEY = "budgetbeheer-toestel";
+let T = {};
+try { T = JSON.parse(localStorage.getItem(TOESTEL_KEY)) || {}; } catch (e) { T = {}; }
+T = { sync: null, syncAdres: "", ...T };
+function bewaarToestel() { try { localStorage.setItem(TOESTEL_KEY, JSON.stringify(T)); } catch (e) { /* niet beschikbaar */ } }
+const sync = { bezig: false, nogEens: false, timer: null, intern: false, uit: null, sleutels: {} };
+const syncUI = { codeTonen: false, invoeren: false, codeInvoer: "", qrBeeld: "", adresInvoer: "" };
+
+function hash(o) { const t = JSON.stringify(o); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + "." + t.length.toString(36); }
+const hashes = m => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, hash(v)]));
+const zelfdeHashes = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b || {}); return ka.length === kb.length && ka.every(k => a[k] === b[k]); };
+// Elke transactie, terugkerende transactie, budget en categorielijst is een apart item: zo kunnen twee toestellen
+// tegelijk verschillende dingen wijzigen zonder elkaars werk te overschrijven.
+function naarItems(d) {
+  const m = { "cats:in": d.settings.cats.in, "cats:out": d.settings.cats.out };
+  for (const [c, v] of Object.entries(d.settings.budgets || {})) m["budget:" + c] = v;
+  for (const r of d.settings.recurring) m["rec:" + r.id] = r;
+  for (const list of Object.values(d.months)) for (const t of list) m["tx:" + t.id] = t;
+  return m;
+}
+function uitItems(m) {
+  const s = { cats: { in: [...DEFAULT_CATS.in], out: [...DEFAULT_CATS.out] }, budgets: {}, recurring: [] }, months = {};
+  for (const [k, v] of Object.entries(m)) {
+    const i = k.indexOf(":"), soort = k.slice(0, i), sl = k.slice(i + 1);
+    if (soort === "cats" && (sl === "in" || sl === "out") && Array.isArray(v)) s.cats[sl] = v.slice();
+    else if (soort === "budget") s.budgets[sl] = v;
+    else if (soort === "rec" && v) s.recurring.push(v);
+    else if (soort === "tx" && v && v.date) (months[ym(v.date)] = months[ym(v.date)] || []).push(v);
+  }
+  return { settings: normalizeSettings(s), months };
+}
+function samenvoegen(lokaal, ver, basis) { // drieweg: per item wint de kant die iets veranderde
+  const uit = {};
+  for (const k of new Set([...Object.keys(lokaal), ...Object.keys(ver)])) {
+    const l = lokaal[k], v = ver[k], b = basis[k];
+    const lAnders = l !== undefined ? hash(l) !== b : b !== undefined, vAnders = v !== undefined ? hash(v) !== b : b !== undefined;
+    if (l !== undefined && v !== undefined) uit[k] = vAnders && !lAnders ? v : l;
+    else if (l !== undefined) { if (b === undefined || lAnders) uit[k] = l; }  // anders: op een ander toestel verwijderd
+    else if (v !== undefined) { if (b === undefined || vAnders) uit[k] = v; }  // anders: hier verwijderd
+  }
+  return uit;
+}
+const b64 = buf => { const a = new Uint8Array(buf); let s = ""; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const gzStroom = async (bytes, Stroom) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stroom("gzip"))).arrayBuffer());
+async function versleutel(obj, sleutel) {
+  let data = new TextEncoder().encode(JSON.stringify(obj)); const gz = "CompressionStream" in window;
+  if (gz) data = await gzStroom(data, CompressionStream);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, sleutel, data)), gz };
+}
+async function ontsleutel(d, sleutel) {
+  let bytes;
+  try { bytes = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(d.iv) }, sleutel, unb64(d.data))); }
+  catch (e) { throw new Error("De gegevens op de server konden niet ontsleuteld worden. Klopt de code?"); }
+  if (d.gz) bytes = await gzStroom(bytes, DecompressionStream);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const nieuweCode = () => { const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; return [...crypto.getRandomValues(new Uint8Array(32))].map(b => abc[b % 32]).join(""); };
+const codeNetjes = c => c.match(/.{1,4}/g).join(" ");
+const codeOpschonen = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+const syncAdres = () => String(window.BUDGET_SYNC_ADRES || T.syncAdres || "").trim().replace(/\/+$/, "");
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+async function syncSleutel(code) {
+  if (sync.sleutels[code]) return sync.sleutels[code];
+  const enc = new TextEncoder();
+  const ruw = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]);
+  const sleutel = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: enc.encode("budget-sync-v1"), iterations: 150000, hash: "SHA-256" }, ruw, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  const ruimte = hex(await crypto.subtle.digest("SHA-256", enc.encode("budget-v1-ruimte:" + code))).slice(0, 32);
+  const token = hex(await crypto.subtle.digest("SHA-256", enc.encode("budget-v1-token:" + code)));
+  return (sync.sleutels[code] = { sleutel, ruimte, token });
+}
+async function server(methode, { versie = 0, nieuw = false, body } = {}) {
+  const adres = syncAdres();
+  if (!adres) throw new Error("Er is nog geen synchronisatieserver ingesteld.");
+  const { ruimte, token } = await syncSleutel(T.sync.code);
+  const h = {};
+  if (methode !== "GET") h.Authorization = "Bearer " + token;
+  if (methode === "GET" && versie) h["If-None-Match"] = `"${versie}"`;
+  if (methode === "PUT") { h["Content-Type"] = "application/octet-stream"; if (nieuw) h["If-None-Match"] = "*"; else h["If-Match"] = `"${versie}"`; }
+  let r;
+  try { r = await fetch(`${adres}/r/${ruimte}`, { method: methode, headers: h, body, cache: "no-store" }); }
+  catch (e) { throw new Error(navigator.onLine === false ? "Geen internet: wordt gesynchroniseerd zodra je weer online bent." : "De synchronisatieserver is niet bereikbaar."); }
+  const et = r.headers.get("ETag");
+  return { status: r.status, versie: et ? +et.replace(/\D/g, "") : 0, r };
+}
+
+function syncLater() {
+  if (!T.sync || sync.intern || storeMode !== "local") return;
+  clearTimeout(sync.timer); sync.timer = setTimeout(() => synchroniseer(), 1500);
+}
+async function synchroniseer(handmatig = false, bijKoppelen = null) {
+  if (!T.sync || !loaded || storeMode !== "local") return;
+  if (sync.bezig) { sync.nogEens = true; return; }
+  sync.bezig = true; toonSyncStatus();
+  try {
+    const { sleutel } = await syncSleutel(T.sync.code);
+    for (let poging = 0; ; poging++) {
+      if (poging > 4) throw new Error("Een ander toestel is ook aan het synchroniseren. Probeer het zo opnieuw.");
+      const a = await server("GET", { versie: T.sync.basis ? T.sync.versie : 0 });
+      let ver = null, verVersie = T.sync.versie || 0, bestaat = true;
+      if (a.status === 304) ver = null;                                        // niets nieuws
+      else if (a.status === 200) { ver = await ontsleutel(JSON.parse(await a.r.text()), sleutel); verVersie = a.versie; }
+      else if (a.status === 404) { bestaat = false; verVersie = 0; }
+      else throw new Error(`De synchronisatieserver antwoordde met fout ${a.status}.`);
+      const lokaal = naarItems(R);
+      const samen = bijKoppelen === "vervangen" && ver ? ver : ver ? samenvoegen(lokaal, ver, T.sync.basis || {}) : lokaal;
+      const basisNieuw = hashes(samen);
+      if (!zelfdeHashes(hashes(lokaal), basisNieuw)) {   // er kwam iets binnen van een ander toestel
+        R = uitItems(samen);
+        if (demo && !realEmpty()) demo = false;          // eigen gegevens binnengekomen: voorbeelden weg
+        if (!demo) S = R;
+        sync.intern = true; persist(); sync.intern = false;
+        render();
+        if (!handmatig && !bijKoppelen) toast("Bijgewerkt met je andere toestellen");
+      }
+      const opServer = ver ? hashes(ver) : bestaat ? T.sync.basis || {} : null;
+      if (!opServer || !zelfdeHashes(opServer, basisNieuw)) {
+        const pakket = new TextEncoder().encode(JSON.stringify(await versleutel(samen, sleutel)));
+        const b = await server("PUT", { versie: verVersie, nieuw: !bestaat, body: pakket });
+        if (b.status === 412) continue; // intussen gewijzigd: opnieuw ophalen en samenvoegen
+        if (b.status === 401) throw new Error("De server weigert deze code. Maak een nieuwe code.");
+        if (b.status !== 200) throw new Error(`Bewaren op de server lukte niet (fout ${b.status}).`);
+        T.sync.versie = b.versie;
+      } else T.sync.versie = verVersie;
+      T.sync.basis = basisNieuw; T.sync.laatste = Date.now(); T.sync.fout = "";
+      bewaarToestel();
+      break;
+    }
+    if (handmatig) toast("Gesynchroniseerd");
+  } catch (e) {
+    if (T.sync) { T.sync.fout = (e && e.message) || "Synchroniseren lukte niet"; bewaarToestel(); }
+    if (handmatig || bijKoppelen) toast((e && e.message) || "Synchroniseren lukte niet");
+  } finally {
+    sync.bezig = false; toonSyncStatus();
+    if (sync.nogEens) { sync.nogEens = false; setTimeout(() => synchroniseer(), 300); }
+  }
+}
+function luisterNaarServer() {
+  clearInterval(sync.uit); sync.uit = null;
+  if (!T.sync) return;
+  // om de 45 seconden kijken of een ander toestel iets wijzigde (alleen als de app zichtbaar is)
+  sync.uit = setInterval(() => { if (T.sync && document.visibilityState === "visible") synchroniseer(); }, 45000);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") synchroniseer(); });
+window.addEventListener("online", () => synchroniseer());
+function syncTekst() {
+  if (!T.sync) return "";
+  if (sync.bezig) return "Bezig met synchroniseren…";
+  if (T.sync.fout) return T.sync.fout;
+  if (!navigator.onLine) return "Geen internet: wordt gesynchroniseerd zodra je weer online bent";
+  return T.sync.laatste ? `Aan · laatst gesynchroniseerd om ${new Date(T.sync.laatste).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" })}` : "Aan · nog niet gesynchroniseerd";
+}
+function toonSyncStatus() {
+  const stip = document.getElementById("syncStip");
+  stip.hidden = !T.sync || storeMode !== "local"; stip.classList.toggle("fout", !!(T.sync && T.sync.fout));
+  const el = document.getElementById("syncStatus");
+  if (el) { el.textContent = syncTekst(); el.style.color = T.sync && T.sync.fout ? "#d9822b" : "var(--pos)"; }
+}
+function syncOpstarten() {
+  toonSyncStatus();
+  if (T.sync && storeMode === "local") { synchroniseer(); luisterNaarServer(); }
+}
+function keuzeDlg(title, text, a, b) {
+  return new Promise(res => {
+    openDlg(`<div class="dlg"><h3>${esc(title)}</h3><p style="margin:0">${text}</p><div class="acts"><button class="btn" id="kB">${esc(b)}</button><button class="btn primary" id="kA">${esc(a)}</button></div></div>`);
+    let klaar = false;
+    const done = v => { if (klaar) return; klaar = true; closeDlg(); res(v); };
+    dlg.addEventListener("close", () => done(b), { once: true });
+    document.getElementById("kA").onclick = () => done(a);
+    document.getElementById("kB").onclick = () => done(b);
+  });
+}
+async function syncStarten(code, koppelen) {
+  T.sync = { code, basis: null, versie: 0, laatste: 0, fout: "" }; bewaarToestel();
+  let keuze = null;
+  if (koppelen && !realEmpty()) {
+    keuze = (await keuzeDlg("Gegevens op dit toestel", "Wil je de gegevens van je andere toestel gebruiken en wat hier staat <b>vervangen</b>? Kies <b>Samenvoegen</b> om alles van beide kanten te houden.", "Vervangen", "Samenvoegen")) === "Vervangen" ? "vervangen" : "samenvoegen";
+  }
+  await synchroniseer(false, keuze || (koppelen ? "samenvoegen" : "nieuw"));
+  luisterNaarServer();
+  if (T.sync && !T.sync.fout) toast(koppelen ? "Gekoppeld: dit toestel synchroniseert nu" : "Synchroniseren staat aan");
+}
+async function syncStoppen(ookServer) {
+  if (ookServer) {
+    try { const a = await server("DELETE"); if (a.status !== 204 && a.status !== 404) throw 0; } catch (e) { toast("De gegevens op de server konden niet gewist worden"); }
+  }
+  clearInterval(sync.uit); sync.uit = null; T.sync = null; bewaarToestel(); toonSyncStatus();
+}
+
+/* QR-code maken: een link naar de app, zodat ook de gewone camera van een gsm ze kan openen */
+const koppelLink = code => (location.protocol === "https:" ? location.origin + location.pathname : "") + "#koppelen=" + code;
+const laadScript = src => new Promise((ok, nok) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = nok; document.head.appendChild(el); });
+const laadEigenScript = (naam, globaal) => window[globaal] ? Promise.resolve(window[globaal]) : laadScript(naam).then(() => window[globaal]);
+async function qrMaken() {
+  try { const qr = await laadEigenScript("vendor/qrcode.js", "qrcode"); const q = qr(0, "M"); q.addData(koppelLink(T.sync.code)); q.make(); syncUI.qrBeeld = q.createDataURL(6, 4); }
+  catch (e) { syncUI.qrBeeld = ""; }
+}
+
+function syncKaart() {
+  if (storeMode !== "local") return "";
+  let inhoud;
+  if (T.sync) {
+    inhoud = `<p class="hint" id="syncStatus" style="font-weight:600;color:${T.sync.fout ? "#d9822b" : "var(--pos)"}">${esc(syncTekst())}</p>
+      ${syncUI.codeTonen ? `<div style="display:grid;gap:8px;margin-bottom:12px">${syncUI.qrBeeld ? `<img class="sync-qr" src="${syncUI.qrBeeld}" alt="QR-code met je synchronisatiecode">` : ""}<div class="sync-code" id="syncCode">${codeNetjes(T.sync.code)}</div><p class="hint" style="margin:0">Op je andere toestel: Instellingen → Synchroniseren → <b>Code invoeren</b>, en scan daar deze QR-code of typ de code. Je kunt de QR-code ook gewoon met de camera van je gsm scannen. Houd de code geheim: wie ze heeft, kan je gegevens lezen.</p></div>` : ""}
+      <div class="toolbar"><button class="btn primary" data-act="sync-nu">Nu synchroniseren</button><button class="btn" data-act="sync-code">${syncUI.codeTonen ? "Code verbergen" : "Code tonen"}</button>${syncUI.codeTonen ? `<button class="btn" data-act="sync-kopieer">Kopiëren</button>` : ""}<button class="btn danger" data-act="sync-stop">Stoppen</button></div>`;
+  } else if (syncUI.invoeren) {
+    inhoud = `<p class="hint">Typ de code van je andere toestel, of scan de QR-code die daar bij <b>Code tonen</b> staat.</p>
+      <div style="margin-bottom:10px"><input class="sync-veld" id="syncCodeIn" value="${esc(syncUI.codeInvoer)}" placeholder="32 tekens" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Synchronisatiecode"></div>
+      <div class="toolbar"><button class="btn primary" data-act="sync-koppel">Koppelen</button><button class="btn" data-act="sync-qr">QR-code scannen</button><button class="btn" data-act="sync-annuleer">Annuleren</button></div>`;
+  } else {
+    inhoud = `<p class="hint">Houd je transacties, budgetten en categorieën gelijk op je telefoon, tablet en computer. Alles wordt op het toestel versleuteld met een geheime code; de server kan je gegevens niet lezen.</p>
+      ${syncAdres() ? "" : `<div style="margin-bottom:10px"><input class="sync-veld url" id="syncAdresIn" value="${esc(syncUI.adresInvoer)}" placeholder="https://…workers.dev" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Adres synchronisatieserver"></div>
+      <p class="hint">Vul het adres van je synchronisatieserver in (zie README op GitHub).</p><div class="toolbar" style="margin-bottom:10px"><button class="btn" data-act="sync-adres">Adres bewaren</button></div>`}
+      <div class="toolbar"><button class="btn primary" data-act="sync-nieuw">Nieuwe code maken</button><button class="btn" data-act="sync-invoeren">Code invoeren</button></div>`;
+  }
+  return `<div class="card" style="margin-bottom:16px"><h2>Synchroniseren tussen toestellen</h2>${inhoud}</div>`;
+}
+document.addEventListener("input", e => {
+  if (e.target.id === "syncCodeIn") syncUI.codeInvoer = e.target.value;
+  if (e.target.id === "syncAdresIn") syncUI.adresInvoer = e.target.value;
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "syncCodeIn") { e.preventDefault(); document.querySelector('[data-act="sync-koppel"]')?.click(); }
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act^='sync-']"); if (!b) return;
+  const a = b.dataset.act.slice(5);
+  if (a === "adres") {
+    const adres = syncUI.adresInvoer.trim(); if (!/^https:\/\/\S+$/.test(adres)) return toast("Vul een adres in dat met https:// begint");
+    T.syncAdres = adres; bewaarToestel(); toast("Adres bewaard"); return render();
+  }
+  if (a === "nieuw") {
+    if (!syncAdres()) return toast("Vul eerst het adres van de synchronisatieserver in");
+    if (demo) endDemo(false);
+    await syncStarten(nieuweCode(), false); syncUI.codeTonen = true; await qrMaken(); return render();
+  }
+  if (a === "invoeren") { syncUI.invoeren = true; render(); return document.getElementById("syncCodeIn")?.focus(); }
+  if (a === "annuleer") { syncUI.invoeren = false; syncUI.codeInvoer = ""; return render(); }
+  if (a === "koppel") {
+    if (!syncAdres()) return toast("Vul eerst het adres van de synchronisatieserver in");
+    const code = codeOpschonen(syncUI.codeInvoer);
+    if (code.length !== 32) return toast(`Een code heeft 32 tekens; je typte er ${code.length}`);
+    if (demo) endDemo(false);
+    syncUI.invoeren = false; syncUI.codeInvoer = ""; await syncStarten(code, true); return render();
+  }
+  if (a === "qr") {
+    return qrScannen(tekst => {
+      const m = String(tekst || "").match(/koppelen=([A-Za-z0-9 ]+)/) || String(tekst || "").match(/^([A-Za-z0-9 ]{32,40})$/);
+      if (!m) return toast(tekst ? "Dit is geen QR-code van Budgetbeheer" : "Geen QR-code gevonden. Neem de foto recht en van dichtbij.");
+      syncUI.codeInvoer = codeOpschonen(m[1]); render();
+      document.querySelector('[data-act="sync-koppel"]')?.click();
+    });
+  }
+  if (a === "nu") { await synchroniseer(true); return render(); }
+  if (a === "code") { syncUI.codeTonen = !syncUI.codeTonen; if (syncUI.codeTonen) await qrMaken(); return render(); }
+  if (a === "kopieer") {
+    try { await navigator.clipboard.writeText(T.sync.code); toast("Code gekopieerd"); }
+    catch (f) { const r = document.createRange(); r.selectNodeContents(document.getElementById("syncCode")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Kopiëren lukte niet: de code is geselecteerd"); }
+    return;
+  }
+  if (a === "stop") {
+    if (!(await confirmDlg("Synchroniseren stoppen?", "Synchroniseren stopt op dit toestel. Je gegevens blijven hier staan.", "Stoppen"))) return;
+    const ookServer = (await keuzeDlg("Ook de server wissen?", "Ook de versleutelde gegevens op de server wissen? Doe dit alleen als geen ander toestel nog synchroniseert.", "Wissen", "Laten staan")) === "Wissen";
+    await syncStoppen(ookServer); syncUI.codeTonen = false; toast("Synchroniseren staat uit"); return render();
+  }
+});
+
+/* QR-code scannen: live camerabeeld; lukt de camera niet, dan blijft "Foto kiezen" over */
+async function detector() {
+  try { if ("BarcodeDetector" in window && (await BarcodeDetector.getSupportedFormats()).includes("qr_code")) return new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { /* niet ondersteund */ }
+  return null;
+}
+function qrScannen(klaar) {
+  const laag = document.createElement("div");
+  laag.style.cssText = "position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px";
+  laag.innerHTML = `<div style="display:grid;gap:12px;justify-items:center;width:min(100%,440px)">
+    <div style="position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#111">
+      <video playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
+      <div style="position:absolute;inset:15%;border:3px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none"></div>
+    </div>
+    <span id="qrUitleg" style="color:#fff;text-align:center;font-size:15px">Richt de camera op de QR-code op je andere toestel.</span>
+    <div style="display:flex;gap:8px"><button class="btn" data-q="foto" style="background:#fff;color:#111">Foto kiezen</button><button class="btn" data-q="stop" style="background:#fff;color:#111">Annuleren</button></div>
+  </div>`;
+  document.body.append(laag);
+  const video = laag.querySelector("video"), uitleg = laag.querySelector("#qrUitleg");
+  let stroom = null, klaarMet = false;
+  const sluit = () => { klaarMet = true; if (stroom) stroom.getTracks().forEach(t => t.stop()); laag.remove(); };
+  laag.onclick = e => {
+    const q = e.target.closest("button")?.dataset.q; if (!q) return;
+    sluit();
+    if (q === "foto") kiesFoto(async f => { toast("QR-code zoeken…"); let t = null; try { t = await qrUitFoto(f); } catch (x) { /* niets gevonden */ } klaar(t); });
+  };
+  (async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("geen camera");
+      stroom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 1280 } } });
+      if (klaarMet) return stroom.getTracks().forEach(t => t.stop());
+      video.srcObject = stroom; await video.play().catch(() => {});
+    } catch (f) {
+      uitleg.textContent = f?.name === "NotAllowedError" ? "De app mag de camera niet gebruiken. Geef toestemming in de instellingen van je toestel, of kies een foto van de QR-code." : "De camera kon niet starten. Kies een foto van de QR-code.";
+      return;
+    }
+    const d = await detector();
+    let jsQR = null; if (!d) { try { jsQR = await laadEigenScript("vendor/jsQR.js", "jsQR"); } catch (x) { /* niet geladen */ } }
+    const c = document.createElement("canvas"), cx = c.getContext("2d", { willReadFrequently: true });
+    const kijk = async () => {
+      if (klaarMet) return;
+      let tekst = null;
+      if (video.readyState >= 2 && video.videoWidth) {
+        try {
+          if (d) tekst = (await d.detect(video))[0]?.rawValue || null;
+          else if (jsQR) {
+            const f = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
+            c.width = Math.round(video.videoWidth * f); c.height = Math.round(video.videoHeight * f);
+            cx.drawImage(video, 0, 0, c.width, c.height);
+            tekst = jsQR(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "attemptBoth" })?.data || null;
+          }
+        } catch (x) { /* volgende beeld */ }
+      }
+      if (tekst && !klaarMet) { sluit(); navigator.vibrate?.(60); return klaar(tekst); }
+      setTimeout(kijk, 180);
+    };
+    kijk();
+  })();
+}
+function kiesFoto(klaar) {
+  const inp = document.getElementById("fotoIn");
+  inp.value = "";
+  inp.onchange = () => { if (inp.files.length) klaar(inp.files[0]); };
+  inp.click();
+}
+async function qrUitFoto(bestand) {
+  const d = await detector();
+  if (d) { try { const bm = await createImageBitmap(bestand); const r = await d.detect(bm); bm.close?.(); if (r[0]?.rawValue) return r[0].rawValue; } catch (x) { /* verder met jsQR */ } }
+  const jsQR = await laadEigenScript("vendor/jsQR.js", "jsQR");
+  const bm = await createImageBitmap(bestand, { imageOrientation: "from-image" });
+  for (const zijde of [1000, 1800, 600]) {
+    const f = Math.min(1, zijde / Math.max(bm.width, bm.height)), c = document.createElement("canvas");
+    c.width = Math.round(bm.width * f); c.height = Math.round(bm.height * f);
+    const cx = c.getContext("2d", { willReadFrequently: true }); cx.drawImage(bm, 0, 0, c.width, c.height);
+    const r = jsQR(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "attemptBoth" });
+    if (r) return r.data;
+  }
+  // de QR-code is vaak klein in beeld: het midden uitvergroot proberen
+  const w = bm.width * 0.6, h = bm.height * 0.6, c = document.createElement("canvas"), f = Math.min(1.5, 1000 / Math.max(w, h));
+  c.width = Math.round(w * f); c.height = Math.round(h * f);
+  const cx = c.getContext("2d", { willReadFrequently: true }); cx.drawImage(bm, bm.width * 0.2, bm.height * 0.2, w, h, 0, 0, c.width, c.height);
+  return jsQR(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "attemptBoth" })?.data || null;
+}
 
 readHash();
 initStore();
