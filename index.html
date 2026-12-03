@@ -196,6 +196,25 @@ textarea { width: 100%; min-height: 180px; border: 1px solid var(--line); border
 .sync-qr { width: min(240px, 70vw); height: auto; image-rendering: pixelated; background: #fff; border-radius: 10px; padding: 6px; display: block; margin: 0 auto; }
 .sync-veld { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; }
 .sync-veld.url { text-transform: none; font-family: inherit; }
+#printArea { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body > *:not(#printArea) { display: none !important; }
+  #printArea { display: block; color: #000; background: #fff; font: 10.5pt/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #printArea h1 { font-size: 17pt; margin: 0 0 2pt; }
+  #printArea h2 { font-size: 12pt; margin: 14pt 0 5pt; }
+  #printArea .p-sub { color: #555; margin: 0 0 10pt; }
+  #printArea table { width: 100%; border-collapse: collapse; }
+  #printArea th, #printArea td { text-align: left; padding: 3pt 5pt; border-bottom: 0.5pt solid #bbb; vertical-align: top; }
+  #printArea th { border-bottom: 1pt solid #000; font-weight: 600; }
+  #printArea td.n, #printArea th.n { text-align: right; white-space: nowrap; }
+  #printArea tfoot td { border-top: 1pt solid #000; border-bottom: none; font-weight: 600; }
+  #printArea tr { break-inside: avoid; }
+  #printArea .p-tiles td { font-size: 11.5pt; }
+  #printArea .p-two { display: flex; gap: 16pt; }
+  #printArea .p-two > div { flex: 1; }
+  #printArea .p-foot { margin-top: 14pt; color: #777; font-size: 8.5pt; }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -216,6 +235,7 @@ textarea { width: 100%; min-height: 180px; border: 1px solid var(--line); border
   <main id="main"><div class="loading">Gegevens laden…</div></main>
 </div>
 <button class="fab" id="fab" aria-label="Transactie toevoegen" title="Transactie toevoegen">+</button>
+<div id="printArea" aria-hidden="true"></div>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
 <input type="file" id="fileIn" accept=".csv,.txt,.json,text/csv,application/json" hidden>
 <input type="file" id="fotoIn" accept="image/*" hidden>
@@ -657,6 +677,7 @@ function viewMonth() {
   }).join("") : `<div class="empty">Nog geen budgetten. Stel ze in bij <a href="#instellingen">Instellingen</a>.</div>`;
   const incCats = catTotals(list, "in");
   return periodNav(MONTHS[m].replace(/^./, c => c.toUpperCase()) + " " + y) +
+    `<div class="toolbar" style="margin:-6px 0 14px"><button class="btn" data-act="print">🖨 Maandoverzicht afdrukken</button></div>` +
     tilesHTML(t, { out: prev.out ? (diff > 0 ? "▲ " : diff < 0 ? "▼ " : "") + fmt(Math.abs(diff)) + (diff > 0 ? " meer" : diff < 0 ? " minder" : "") + " dan vorige maand" : "", inc: incCats.slice(0, 2).map(c => esc(c[0]) + " " + fmt(c[1])).join(" · ") }) +
     `<div class="grid2">
       <div class="card"><h2>Uitgaven per categorie</h2>${cats.length ? `<div class="chart-box" style="height:${Math.max(160, cats.length * 32 + 40)}px"><canvas id="cCats" aria-label="Uitgaven per categorie"></canvas></div>` : `<div class="empty">Geen uitgaven deze maand.</div>`}</div>
@@ -664,6 +685,40 @@ function viewMonth() {
     </div>
     <div class="card"><h2>Transacties (${list.length})</h2><div class="list">${list.length ? list.map(x => txRow(x, true)).join("") : `<div class="empty">Geen transacties deze maand.</div>`}</div></div>` +
     (pendingCharts.push(["cats", cats]), "");
+}
+
+function printMonth() {
+  const y = anchor.getFullYear(), m = anchor.getMonth();
+  const from = ds(new Date(y, m, 1)), to = ds(new Date(y, m, dim(y, m)));
+  buildRefundMap();
+  const list = getRange(from, to).slice().reverse();
+  const t = totals(list);
+  const title = MONTHS[m].replace(/^./, c => c.toUpperCase()) + " " + y;
+  const typeNm = x => x.type === "in" ? "Inkomst" : x.type === "refund" ? "Terugbetaling" : "Uitgave";
+  const catTable = (rows, kop, leeg) => rows.length
+    ? `<table><thead><tr><th>${kop}</th><th class="n">Bedrag</th></tr></thead><tbody>${rows.map(([c, v]) => `<tr><td>${esc(c)}</td><td class="n">${fmt(v)}</td></tr>`).join("")}</tbody></table>`
+    : `<p>${leeg}</p>`;
+  const tx = list.map(x => {
+    const d = pd(x.date);
+    const extra = [x.recurring ? "↻ " + (FREQ_CHIP[S.settings.recurring.find(r => r.id === x.ruleId)?.freq] || "maandelijks") : "", x.date > todayS() ? "gepland" : ""].filter(Boolean).join(", ");
+    return `<tr><td>${d.getDate()} ${MON_S[d.getMonth()]}</td><td>${esc(x.desc || x.cat)}${extra ? ` <span style="color:#666">(${extra})</span>` : ""}</td><td>${esc(x.cat)}</td><td>${typeNm(x)}</td><td class="n">${x.type === "out" ? "−" : "+"}${fmt(x.amount)}</td></tr>`;
+  }).join("");
+  const nu = new Date();
+  document.getElementById("printArea").innerHTML = `
+    <h1>Maandoverzicht ${esc(title)}</h1>
+    <p class="p-sub">Budgetbeheer · ${list.length} transacties</p>
+    <table class="p-tiles"><tbody>
+      <tr><td>Inkomsten</td><td class="n">${fmt(t.inc)}</td></tr>
+      <tr><td>Uitgaven${t.ref ? ` (na ${fmt(t.ref)} terugbetalingen)` : ""}</td><td class="n">${fmt(t.out)}</td></tr>
+    </tbody><tfoot><tr><td>Saldo</td><td class="n">${t.saldo > 0 ? "+" : ""}${fmt(t.saldo)}</td></tr></tfoot></table>
+    <div class="p-two">
+      <div><h2>Uitgaven per categorie</h2>${catTable(catTotals(list, "out"), "Categorie", "Geen uitgaven.")}</div>
+      <div><h2>Inkomsten per categorie</h2>${catTable(catTotals(list, "in"), "Categorie", "Geen inkomsten.")}</div>
+    </div>
+    <h2>Transacties</h2>
+    ${list.length ? `<table><thead><tr><th>Datum</th><th>Omschrijving</th><th>Categorie</th><th>Type</th><th class="n">Bedrag</th></tr></thead><tbody>${tx}</tbody></table>` : "<p>Geen transacties deze maand.</p>"}
+    <p class="p-foot">Afgedrukt op ${nu.getDate()} ${MONTHS[nu.getMonth()]} ${nu.getFullYear()}. ↻ = terugkerende transactie.</p>`;
+  window.print();
 }
 
 function viewYear() {
@@ -692,9 +747,16 @@ function viewYear() {
     (pendingCharts.push(["year", { inc: rows.map(r => r.inc), out: rows.map(r => r.out) }]), "");
 }
 
-let txFilter = { q: "", type: "", cat: "", limit: 150 };
+let txFilter = { q: "", type: "", cat: "", src: "", limit: 150 };
+function recurringUpToNow() { // terugkerende transacties tot het einde van de huidige maand
+  const n = new Date(), to = ds(new Date(n.getFullYear(), n.getMonth(), dim(n.getFullYear(), n.getMonth())));
+  const out = [];
+  for (const r of S.settings.recurring) if (r.start <= to) out.push(...recurringInstances(r, r.start, to));
+  return out;
+}
 function viewTx() {
-  let list = allStored().slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  let list = (txFilter.src === "los" ? allStored() : txFilter.src === "rec" ? recurringUpToNow() : allStored().concat(recurringUpToNow()))
+    .sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
   const q = txFilter.q.toLowerCase();
   if (q) list = list.filter(t => (t.desc || "").toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || String(t.amount).includes(q));
   if (txFilter.type) list = list.filter(t => t.type === txFilter.type);
@@ -708,9 +770,10 @@ function viewTx() {
       <div class="toolbar">
         <input type="search" id="fq" placeholder="Zoek op omschrijving, categorie of bedrag" value="${esc(txFilter.q)}" aria-label="Zoeken">
         <select id="ft" aria-label="Type"><option value="">Alle types</option><option value="in" ${txFilter.type === "in" ? "selected" : ""}>Inkomsten</option><option value="out" ${txFilter.type === "out" ? "selected" : ""}>Uitgaven</option><option value="refund" ${txFilter.type === "refund" ? "selected" : ""}>Terugbetalingen</option></select>
+        <select id="fr" aria-label="Soort"><option value="">Alles</option><option value="rec" ${txFilter.src === "rec" ? "selected" : ""}>Enkel terugkerende</option><option value="los" ${txFilter.src === "los" ? "selected" : ""}>Zonder terugkerende</option></select>
         <select id="fc" aria-label="Categorie"><option value="">Alle categorieën</option>${allCats.map(c => `<option ${txFilter.cat === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
       </div>
-      <p class="hint">${list.length} transacties${list.length ? ", samen " + (() => { const t = totals(list); return "+" + fmt(t.inc) + " / −" + fmt(t.out) + (t.ref ? " netto" : ""); })() : ""}. Terugkerende transacties beheer je bij <a href="#instellingen">Instellingen</a>.</p>
+      <p class="hint">${list.length} transacties${list.length ? ", samen " + (() => { const t = totals(list); return "+" + fmt(t.inc) + " / −" + fmt(t.out) + (t.ref ? " netto" : ""); })() : ""}. Terugkerende transacties (↻) staan mee in de lijst tot het einde van deze maand; je vindt ze ook apart bij <a href="#instellingen">Instellingen</a>.</p>
       <div class="list">${shown.length ? shown.map(x => txRow(x, true)).join("") : `<div class="empty">Geen transacties gevonden.</div>`}</div>
       ${list.length > shown.length ? `<div style="padding-top:12px"><button class="btn" data-act="more">Toon meer (${list.length - shown.length} resterend)</button></div>` : ""}
     </div>`;
@@ -1031,6 +1094,7 @@ document.addEventListener("click", async e => {
   const a = act.dataset.act, k = act.dataset.k;
   if (a === "demo-keep") endDemo(true);
   else if (a === "demo-clear") endDemo(false);
+  else if (a === "print") printMonth();
   else if (a === "more") { txFilter.limit += 150; render(); }
   else if (a === "export") offerFile("budget-" + todayS() + ".csv", buildCSV(), "CSV exporteren");
   else if (a === "import") { fileMode = "csv"; document.getElementById("fileIn").click(); }
@@ -1093,6 +1157,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   if (e.target.id === "ft") { txFilter.type = e.target.value; render(); }
   if (e.target.id === "fc") { txFilter.cat = e.target.value; render(); }
+  if (e.target.id === "fr") { txFilter.src = e.target.value; txFilter.limit = 150; render(); }
 });
 const darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
 if (darkMQ.addEventListener) darkMQ.addEventListener("change", () => render());
